@@ -119,17 +119,28 @@ export async function editProduct(
   id: number | undefined,
   productData: ProductFormData,
 ) {
-  const data = buildFormData(productData);
+  const formData = buildFormData(productData);
 
   const res = await fetch(`http://localhost:3100/product/${id}`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
     },
-    body: data,
+    body: formData,
   });
 
-  return res;
+  const data = await res.json();
+
+  if (!res.ok) {
+    console.log("Update Error:", data);
+    throw new Error(
+      Array.isArray(data.message)
+        ? data.message.join(", ")
+        : data.message || "Update product failed",
+    );
+  }
+
+  return data;
 }
 
 //product create lote yin lo tae formData
@@ -265,6 +276,34 @@ export async function restoreProductById(productId: number) {
     if (!res.ok) {
       alert("fail to restore product");
     }
+    return res;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+export async function pureDeleteProduct(productId: number) {
+  try {
+    const res = await fetch(
+      `http://localhost:3100/product/${productId}/delete`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      },
+    );
+
+    console.log(res);
+
+    if (!res.ok) {
+      const error = await res.json();
+      alert(
+        "You still can't delete this product , cuz its some user's order items being still...",
+      );
+      return;
+    }
+
     return res;
   } catch (error) {
     console.log(error);

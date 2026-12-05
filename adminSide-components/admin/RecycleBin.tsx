@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   getDeletedProducts,
+  pureDeleteProduct,
   restoreProductById,
 } from "@/services/Product/product.service";
 
@@ -43,6 +44,21 @@ function RecycleBin() {
     const res = await restoreProductById(id);
     if (res?.ok) {
       alert("Product restore successful...");
+      const data = await getDeletedProducts();
+      setProducts(data);
+    }
+  };
+
+  const deleteProductHandler = async (id: number) => {
+    const isConfirmed: boolean = confirm(
+      "Are you sure want to delete product?",
+    );
+    if (!isConfirmed) {
+      return;
+    }
+    const res = await pureDeleteProduct(id);
+    if (res?.ok) {
+      alert("Product delete successful...");
       const data = await getDeletedProducts();
       setProducts(data);
     }
@@ -212,22 +228,42 @@ function RecycleBin() {
                       </button>
 
                       {/* Permanent Delete */}
-                      <button
-                        title="Delete permanently"
-                        className="
-                        rounded-xl
-                        border
-                        border-red-200
-                        bg-red-50
-                        p-2.5
-                        text-red-600
-                        transition
-                        hover:bg-red-100
-                        active:scale-95
-                      "
-                      >
-                        <Trash2 size={18} />
-                      </button>
+                      {/* Permanent Delete */}
+                      {product._count && product._count.orderItems > 0 ? (
+                        <span
+                          className="
+                                          rounded-xl
+                                          bg-amber-50
+                                          px-3
+                                          py-2.5
+                                          text-xs
+                                          font-medium
+                                          text-amber-700
+                                          whitespace-nowrap
+                                        "
+                          title="This product has order history"
+                        >
+                          Order history exists
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => deleteProductHandler(product.id)}
+                          title="Delete permanently"
+                          className="
+                                        rounded-xl
+                                        border
+                                        border-red-200
+                                        bg-red-50
+                                        p-2.5
+                                        text-red-600
+                                        transition
+                                        hover:bg-red-100
+                                        active:scale-95
+                                      "
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

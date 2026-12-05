@@ -52,12 +52,16 @@ export function useProduct(editingProduct: Product | null) {
     }
 
     if (isEditMode) {
-      const res = await editProduct(editingProduct?.id, formData); //service
-      if (!res.ok) {
-        alert("Update Product Failed");
-        return;
+      try {
+        const res = await editProduct(editingProduct?.id, formData);
+
+        console.log("Updated Product:", res);
+
+        alert("Product Updated");
+      } catch (error: any) {
+        console.log("Edit Product Error:", error);
+        alert(error.message);
       }
-      alert("Product Updated");
     }
   };
 

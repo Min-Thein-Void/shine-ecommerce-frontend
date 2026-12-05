@@ -11,7 +11,7 @@ export type Review = {
   id: number;
   rating: number;
   comment?: string;
-  user : AuthUser;
+  user: AuthUser;
 };
 
 export type Product = {
@@ -32,6 +32,10 @@ export type Product = {
   reviews?: Review[];
 
   isDeleted: boolean;
+
+  _count?: {
+    orderItems: number;
+  };
 
   createdAt: string;
   updatedAt: string;

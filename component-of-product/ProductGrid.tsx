@@ -64,7 +64,7 @@ function ProductGrid({ products }: ProductGridProps) {
                   {product.name}
                 </h2>
 
-                <p className="mt-1 hidden line-clamp-2 text-xs leading-5 text-slate-500 sm:block">
+                <p className="mt-1 hidden text-xs leading-5 text-slate-500 sm:line-clamp-2">
                   {product.description || "No description available."}
                 </p>
               </div>

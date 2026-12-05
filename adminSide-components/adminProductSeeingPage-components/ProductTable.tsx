@@ -43,13 +43,13 @@ export default function ProductsTable({
 
               {/* Product Information */}
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-sm font-semibold text-gray-900">
+                <h3 className="wrap-break-word text-sm font-semibold text-gray-900">
                   {product.name}
                 </h3>
 
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
                   <Tag size={13} className="shrink-0" />
-                  <span className="break-words">
+                  <span className="wrap-break-word">
                     {product.category?.name ?? "Uncategorized"}
                   </span>
                 </p>
@@ -106,7 +106,7 @@ export default function ProductsTable({
 
       {/* Tablet and Desktop: Table */}
       <div className="hidden w-full overflow-x-auto lg:block">
-        <table className="w-full min-w-[850px]">
+        <table className="w-full min-w-212.5">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
               {[
