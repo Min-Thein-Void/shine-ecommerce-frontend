@@ -56,7 +56,6 @@ export async function getProductsWithQuery(filters: {
   return res.json();
 }
 
-// Backend ka products data tay ko u tar
 export async function getProducts(page: number = 1, search: string = "") {
   try {
     const params = new URLSearchParams();
@@ -84,7 +83,6 @@ export async function getProducts(page: number = 1, search: string = "") {
   }
 }
 
-// Backend ka product (only one by ID) ko u tar
 export async function getProduct(productId: number | undefined) {
   try {
     const res = await fetch(`http://localhost:3100/product/${productId}`);
@@ -101,7 +99,6 @@ export async function getProduct(productId: number | undefined) {
   }
 }
 
-// Product create lote tae api
 export async function createProduct(productData: ProductFormData) {
   const data = buildFormData(productData);
   const res = await fetch("http://localhost:3100/product/create", {
@@ -114,7 +111,6 @@ export async function createProduct(productData: ProductFormData) {
   return res;
 }
 
-// Product Edit api
 export async function editProduct(
   id: number | undefined,
   productData: ProductFormData,
@@ -162,7 +158,6 @@ export function buildFormData(formData: ProductFormData) {
   return data;
 }
 
-//stock toe mal
 export async function increaseStock(productId: number) {
   try {
     const res = await fetch(
