@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/globalStates/useAuthStore";
@@ -14,6 +14,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useCartStore } from "@/globalStates/useCartStore";
+import { getCart } from "@/services/Cart/cart.service";
 
 const API_URL = "http://localhost:3100";
 
@@ -24,8 +25,36 @@ const Navbar: React.FC = () => {
 
   const User = useAuthStore((state) => state.User);
   const updateUser = useAuthStore((state) => state.updateUser);
+  const count = useCartStore((state) => state.count);
 
-  const cart = useCartStore((state) => state.cart);
+  const setCart = useCartStore((state) => state.setCart);
+
+  useEffect(() => {
+    const loadCart = async () => {
+      if (!User) {
+        setCart([]);
+        return;
+      }
+
+      try {
+        const data = await getCart();
+
+        setCart(
+          data.cart.map((item: any) => ({
+            id: item.productId,
+            name: item.product.name,
+            price: item.product.price,
+            image: item.product.image,
+            quantity: item.quantity,
+          })),
+        );
+      } catch (error) {
+        console.error("Failed to load cart:", error);
+      }
+    };
+
+    loadCart();
+  }, [User, setCart]);
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -42,7 +71,6 @@ const Navbar: React.FC = () => {
       name: "Cart",
       href: "/cart",
       icon: ShoppingCart,
-      length: cart.length,
     },
     {
       name: "Orders",
@@ -119,9 +147,9 @@ const Navbar: React.FC = () => {
                         className="transition-transform duration-200 group-hover:scale-110"
                       />
 
-                      {link.name === "Cart" && cart.length > 0 && (
+                      {link.name === "Cart" && count > 0 && (
                         <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                          {cart.length > 99 ? "99+" : cart.length}
+                          {count}
                         </span>
                       )}
                     </span>

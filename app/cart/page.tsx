@@ -1,5 +1,6 @@
 "use client";
 
+import { getCart } from "@/services/Cart/cart.service";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -19,18 +20,8 @@ function CartPage() {
 
   useEffect(() => {
     const fetchCart = async () => {
-      const token = localStorage.getItem("token");
-
-      if (!token) return;
-
-      const res = await fetch("http://localhost:3100/cart", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await res.json();
-      setCart(data);
+      const data = await getCart();
+      setCart(data.cart);
     };
 
     fetchCart();

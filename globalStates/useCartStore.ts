@@ -1,3 +1,4 @@
+import { getCart } from "@/services/Cart/cart.service";
 import { create } from "zustand";
 
 interface CartItem {
@@ -10,34 +11,39 @@ interface CartItem {
 
 interface CartState {
   cart: CartItem[];
+  count: number;
   setCart: (backendresponse: CartItem[]) => void;
   addToCart: (product: CartItem) => Promise<void>;
 }
 
 export const useCartStore = create<CartState>((set) => ({
   cart: [],
-  setCart: (backendresponse) => set({ cart: backendresponse }),
+  count: 0,
+
+  setCart: (backendresponse) =>
+    set({
+      cart: backendresponse,
+      count: backendresponse.reduce((total, item) => total + item.quantity, 0),
+    }),
+
   addToCart: async (product) => {
-    // 1. UI update
     set((state) => {
       const existing = state.cart.find((i) => i.id === product.id);
 
-      if (existing) {
-        return {
-          cart: state.cart.map((item) =>
+      const updatedCart = existing
+        ? state.cart.map((item) =>
             item.id === product.id
               ? { ...item, quantity: item.quantity + 1 }
               : item,
-          ),
-        };
-      }
+          )
+        : [...state.cart, { ...product, quantity: 1 }];
 
       return {
-        cart: [...state.cart, { ...product, quantity: 1 }],
+        cart: updatedCart,
+        count: updatedCart.reduce((total, item) => total + item.quantity, 0),
       };
     });
 
-    // 2. backend sync
     try {
       const token = localStorage.getItem("token");
 
