@@ -1,7 +1,6 @@
-import { getCart } from "@/services/Cart/cart.service";
 import { create } from "zustand";
 
-interface CartItem {
+export interface CartItem {
   id: number;
   name: string;
   price: number;
@@ -9,57 +8,102 @@ interface CartItem {
   quantity: number;
 }
 
+export interface BackendCartItem {
+  productId: number;
+  quantity: number;
+  product: {
+    name: string;
+    price: number;
+    image?: string;
+  };
+}
+
+export interface CartPayload {
+  cart: CartItem[];
+  count: number;
+}
+
 interface CartState {
   cart: CartItem[];
   count: number;
-  setCart: (backendresponse: CartItem[]) => void;
-  addToCart: (product: CartItem) => Promise<void>;
+  UpdateCart: (payload: CartPayload) => void;
+  clearCart: () => void;
+  addToCart: (
+    product: Omit<CartItem, "quantity">,
+    quantity?: number,
+  ) => Promise<void>;
 }
 
-export const useCartStore = create<CartState>((set) => ({
+const API_BASE_URL = "http://localhost:3100";
+
+export const useCartStore = create<CartState>((set, get) => ({
   cart: [],
   count: 0,
 
-  setCart: (backendresponse) =>
+  UpdateCart: ({ cart, count }) =>
     set({
-      cart: backendresponse,
-      count: backendresponse.reduce((total, item) => total + item.quantity, 0),
+      cart,
+      count: count ?? 0,
     }),
 
-  addToCart: async (product) => {
-    set((state) => {
-      const existing = state.cart.find((i) => i.id === product.id);
+  clearCart: () => set({ cart: [], count: 0 }),
 
+  addToCart: async (product, quantity = 1) => {
+    const previousCart = get().cart;
+    const previousCount = get().count;
+
+    set((state) => {
+      const existing = state.cart.find((item) => item.id === product.id);
       const updatedCart = existing
         ? state.cart.map((item) =>
             item.id === product.id
-              ? { ...item, quantity: item.quantity + 1 }
+              ? { ...item, quantity: item.quantity + quantity }
               : item,
           )
-        : [...state.cart, { ...product, quantity: 1 }];
+        : [...state.cart, { ...product, quantity }];
 
       return {
         cart: updatedCart,
-        count: updatedCart.reduce((total, item) => total + item.quantity, 0),
+        count: state.count + quantity,
       };
     });
 
     try {
       const token = localStorage.getItem("token");
-
-      await fetch("http://localhost:3100/cart", {
+      const res = await fetch(`${API_BASE_URL}/cart`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           productId: product.id,
-          quantity: 1,
+          quantity,
         }),
       });
+
+      if (!res.ok) {
+        throw new Error(`Cart sync failed with status ${res.status}`);
+      }
+      // Optional: if POST /cart returns { cart, count } from your backend,
+      // reconcile directly instead of trusting the optimistic count:
+      // const data = await res.json();
+      // if (Array.isArray(data.cart) && typeof data.count === "number") {
+      //   set({ cart: mapBackendCart(data.cart), count: data.count });
+      // }
     } catch (err) {
-      console.error("Sync failed", err);
+      console.error("Sync failed, rolling back cart:", err);
+      set({ cart: previousCart, count: previousCount });
     }
   },
 }));
+
+export function mapBackendCart(items: BackendCartItem[]): CartItem[] {
+  return items.map((item) => ({
+    id: item.productId,
+    name: item.product.name,
+    price: item.product.price,
+    image: item.product.image,
+    quantity: item.quantity,
+  }));
+}

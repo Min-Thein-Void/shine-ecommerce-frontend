@@ -1,6 +1,7 @@
 import ProductGrid from "@/component-of-product/ProductGrid";
 import ProductHeader from "@/component-of-product/ProductHeader";
 import ProductsPaginationWrapper from "@/component-of-product/ProductsPaginationWrapper";
+import NotificationListener from "@/components/NotificationListener";
 import { getProductsWithQuery } from "@/services/Product/product.service";
 
 type ProductsFilterProps = {
@@ -25,6 +26,7 @@ export default async function Page({ searchParams }: ProductsFilterProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
+      <NotificationListener />
       {/* Header */}
       <ProductHeader />
 

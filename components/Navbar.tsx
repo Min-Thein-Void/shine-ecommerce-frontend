@@ -13,7 +13,11 @@ import {
   X,
   UserCircle,
 } from "lucide-react";
-import { useCartStore } from "@/globalStates/useCartStore";
+import {
+  BackendCartItem,
+  mapBackendCart,
+  useCartStore,
+} from "@/globalStates/useCartStore";
 import { getCart } from "@/services/Cart/cart.service";
 
 const API_URL = "http://localhost:3100";
@@ -26,35 +30,42 @@ const Navbar: React.FC = () => {
   const User = useAuthStore((state) => state.User);
   const updateUser = useAuthStore((state) => state.updateUser);
   const count = useCartStore((state) => state.count);
-
-  const setCart = useCartStore((state) => state.setCart);
+  const UpdateCart = useCartStore((state) => state.UpdateCart);
+  const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadCart = async () => {
       if (!User) {
-        setCart([]);
+        clearCart();
         return;
       }
 
       try {
-        const data = await getCart();
+        const data: { cart: BackendCartItem[]; count?: number } =
+          await getCart();
+        if (cancelled) return;
 
-        setCart(
-          data.cart.map((item: any) => ({
-            id: item.productId,
-            name: item.product.name,
-            price: item.product.price,
-            image: item.product.image,
-            quantity: item.quantity,
-          })),
-        );
+        const mappedCart = mapBackendCart(data.cart);
+        const serverCount =
+          data.count ??
+          mappedCart.reduce((sum, item) => sum + item.quantity, 0);
+
+        UpdateCart({ cart: mappedCart, count: serverCount });
       } catch (error) {
-        console.error("Failed to load cart:", error);
+        if (!cancelled) {
+          console.error("Failed to load cart:", error);
+        }
       }
     };
 
     loadCart();
-  }, [User, setCart]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [User, UpdateCart, clearCart]);
 
   const logout = () => {
     localStorage.removeItem("token");

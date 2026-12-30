@@ -3,12 +3,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
-
 import { Order } from "@/types/admin/adminOrder";
-
-// Use the same service import paths from your old AdminOrderLists.tsx
 import { filterOrder, updateOrderStatus } from "@/services/Order/order.service";
-
 interface UseAdminOrdersProps {
   setOrders: Dispatch<SetStateAction<Order[]>>;
 }

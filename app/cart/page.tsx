@@ -1,5 +1,6 @@
 "use client";
 
+import { useCartStore } from "@/globalStates/useCartStore";
 import { getCart } from "@/services/Cart/cart.service";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -17,6 +18,7 @@ interface CartItem {
 
 function CartPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
     const fetchCart = async () => {
@@ -32,7 +34,7 @@ function CartPage() {
     0,
   );
 
-  const clearCart = async () => {
+  const clearCartFn = async () => {
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -53,6 +55,7 @@ function CartPage() {
       }
 
       setCart([]);
+      clearCart();
 
       alert("Cart cleared!");
     } catch (error) {
@@ -75,7 +78,7 @@ function CartPage() {
 
         {cart.length > 0 && (
           <button
-            onClick={() => clearCart()}
+            onClick={() => clearCartFn()}
             className="rounded-xl border border-red-200 px-5 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:bg-red-50 active:scale-95"
           >
             Clear Cart

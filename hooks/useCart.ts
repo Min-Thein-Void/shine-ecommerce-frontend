@@ -12,7 +12,7 @@ export function useCart() {
 
     const loadCart = async ()=>{
         const data = await getCart();
-        setCart(data);
+        setCart(data.cart);
     }
 
     return {

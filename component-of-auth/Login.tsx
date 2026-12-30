@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/globalStates/useAuthStore";
+import { socket } from "@/lib/socket";
 
 interface LoginData {
   email: string;
@@ -53,6 +54,16 @@ function Login() {
 
       const data = await res.json();
 
+      // =========================
+      // SOCKET CONNECTION
+      // =========================
+
+      socket.auth = {
+        token: data.access_token,
+      };
+
+      socket.connect();
+
       // Save token first
       localStorage.setItem("token", data.access_token);
 
@@ -73,6 +84,7 @@ function Login() {
 
       const user = await profileRes.json();
 
+      // Save FULL user into Zustand
       // Save FULL user into Zustand
       updateUser(user);
 
